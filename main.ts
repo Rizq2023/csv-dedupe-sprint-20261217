@@ -11,12 +11,29 @@ function writeEntry(dir: string): string {
   return target;
 }
 
+function validateEntry(text: string): void {
+  if (text.trim().length === 0) {
+    throw new Error('entry must not be blank');
+  }
+  if (text.length > 1000) {
+    throw new Error('entry exceeds the 1000 character gate: ' + text.length);
+  }
+  if (!text.includes('new Set')) {
+    throw new Error('dedupe program must use a Set for exact-line lookup');
+  }
+  if (!text.includes("endsWith('.in')")) {
+    throw new Error('dedupe program must find the .in input file');
+  }
+  const lines = text.split('\n');
+  if (lines.length < 5) {
+    throw new Error('dedupe program looks truncated');
+  }
+}
+
+validateEntry(entry);
 const written = writeEntry(outDir);
 const readBack = readFileSync(written, 'utf8');
 if (readBack !== entry + '\n') {
   throw new Error('entry read-back mismatch');
 }
-if (entry.trim().length === 0) {
-  throw new Error('entry must not be blank');
-}
-console.log('wrote ' + written + ' (' + entry.length + ' chars)');
+console.log('wrote ' + written + ' (' + entry.length + ' chars, gate 1000)');
