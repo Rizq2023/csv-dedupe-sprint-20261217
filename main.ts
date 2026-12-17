@@ -30,7 +30,15 @@ function validateEntry(text: string): void {
   }
 }
 
+function describeEntry(text: string): string {
+  const programLines = text.split('\n').length;
+  const usesExactLines = text.includes('seen.has(line)');
+  const keepsFirst = text.includes('out.push(line)');
+  return programLines + ' program lines, exact=' + usesExactLines + ', first=' + keepsFirst;
+}
+
 validateEntry(entry);
+console.log('entry check: ' + describeEntry(entry));
 const written = writeEntry(outDir);
 const readBack = readFileSync(written, 'utf8');
 if (readBack !== entry + '\n') {
